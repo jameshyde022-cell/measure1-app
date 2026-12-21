@@ -1,9 +1,10 @@
 import Stripe from "stripe";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 
 export async function POST(request) {
+  if (!stripe || !supabaseAdmin) return Response.json({error:'Billing not configured yet'}, {status:503});
   const body = await request.text();
   const signature = request.headers.get("stripe-signature");
 
