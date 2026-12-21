@@ -7,7 +7,6 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 
 import { consumeExport, getExportStatus } from "../lib/exportLimits";
-import { getShopifySessionToken } from '../lib/shopifyClient';
 
 
 
@@ -461,7 +460,8 @@ function getFittedSize(w, h, maxW = PREP_MAX_W, maxH = PREP_MAX_H) {
 
 
 
-export default function MeasureTool({ user, shopifyMode = false, shop = '' }) {
+export default function MeasureTool({ user }) {
+  const shopifyMode = false; const shop = ''; // standalone build: Shopify removed
 
   const [phase,setPhase]           = useState('upload');
 
@@ -692,7 +692,7 @@ const draftKey = shopifyMode && shop
 
     try {
 
-      const token = await getShopifySessionToken();
+      const token = null;
 
       const res = await fetch(`/api/shopify/billing?shop=${encodeURIComponent(shop)}`, {
 
@@ -726,7 +726,7 @@ const draftKey = shopifyMode && shop
 
     try {
 
-      const token = await getShopifySessionToken();
+      const token = null;
 
       const res = await fetch('/api/shopify/billing', {
 
@@ -1285,9 +1285,15 @@ const draftKey = shopifyMode && shop
 
       if (shopifyMode) {
 
-        const token = await getShopifySessionToken();
+        const token = null;
 
         if (token) headers = { Authorization: `Bearer ${token}` };
+
+      } else {
+
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (session) headers = { Authorization: `Bearer ${session.access_token}` };
 
       }
 
@@ -2785,12 +2791,6 @@ const showPrepBrushPreview = (event) => {
               <p style={{fontSize:13,color:'#d6d0c4',lineHeight:shopifyMode?1.55:1.75}}>Upload a garment photo, create a clean ghost mannequin image, then add measurement lines, enter your values, and export a listing-ready sheet.</p>
 
             </div>
-
-            {true && (
-              <button onClick={handlePickShopifyProductImage} disabled={shopifyPicking} style={{padding:'10px 12px',background:'#e8b84b',border:'none',fontFamily:'monospace',fontSize:10,letterSpacing:'0.12em',textTransform:'uppercase',cursor:shopifyPicking?'default':'pointer',borderRadius:2,color:'#0d0d0d',opacity:shopifyPicking?0.65:1}}>
-                {shopifyPicking ? (shopifyPickStatus || 'Working...') : 'Pick Shopify Product Image'}
-              </button>
-            )}
             {shopifyPickError && (
               <div style={{fontSize:11,color:'#FFB74D',lineHeight:1.5,border:'1px solid #5a3514',padding:'8px 10px',background:'#140c04'}}>{shopifyPickError}</div>
             )}
