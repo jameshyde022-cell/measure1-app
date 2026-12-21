@@ -22,15 +22,14 @@ export default function PrivacyPolicy() {
 
         <p style={S.p}>
           Measure Pro (&quot;we&quot;, &quot;us&quot;) provides a garment photo editing and measurement
-          annotation tool, available as a Shopify app and at measureapp.pro. This policy explains
+          annotation tool, available at measureapp.pro. This policy explains
           what data we collect and how we use it.
         </p>
 
         <h2 style={S.h2}>What we collect</h2>
         <ul style={S.ul}>
           <li><strong>Account data (web users):</strong> email address, via Supabase Auth, when you create an account.</li>
-          <li><strong>Shopify merchant data:</strong> your store domain and an OAuth access token, so the app can operate on your store. We do not request or receive access to your customers&apos; personal data, orders, or checkout information.</li>
-          <li><strong>Billing status:</strong> subscription plan and usage counts (for enforcing plan limits), via Stripe (web) or Shopify Billing (merchants). We never see or store your card number &mdash; Stripe and Shopify handle payment details directly.</li>
+          <li><strong>Billing status:</strong> subscription plan and usage counts (for enforcing plan limits), via Stripe. We never see or store your card number &mdash; Stripe handles payment details directly.</li>
           <li><strong>Garment photos:</strong> images you upload or select are sent to Google Gemini and/or PhotoRoom to generate edited product photos. We do not store your photos on our servers; processing is transient. Your finished images and measurement drafts are saved only in your own browser&apos;s local storage, never on our servers.</li>
         </ul>
 
@@ -47,17 +46,13 @@ export default function PrivacyPolicy() {
           <li>PhotoRoom API &mdash; background removal</li>
           <li>Supabase &mdash; account authentication and database storage</li>
           <li>Stripe &mdash; payment processing (web)</li>
-          <li>Shopify Billing &mdash; payment processing (Shopify merchants)</li>
           <li>Vercel &mdash; application hosting</li>
         </ul>
         <p style={S.p}>Each of these providers processes data under their own privacy policy.</p>
 
         <h2 style={S.h2}>Data retention &amp; deletion</h2>
         <p style={S.p}>
-          If you uninstall the app from your Shopify store, we delete our stored record of your
-          shop (access token and billing status) within 48 hours. Web account data is retained
-          until you request deletion by contacting us.
-        </p>
+          If you delete your account, we delete our stored record of your</p>
 
         <h2 style={S.h2}>Contact</h2>
         <p style={S.p}>

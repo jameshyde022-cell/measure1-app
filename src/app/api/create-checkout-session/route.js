@@ -2,6 +2,7 @@ import { stripe } from "../../../lib/stripe";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 
 export async function POST(request) {
+  if (!stripe || !supabaseAdmin) return Response.json({error:'Billing not configured yet'}, {status:503});
   try {
     const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
 
@@ -33,6 +34,7 @@ export async function POST(request) {
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
+      subscription_data: { trial_period_days: 7 },
       customer_email: user.email || undefined,
       line_items: [
         {

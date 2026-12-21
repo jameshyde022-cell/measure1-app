@@ -2,6 +2,7 @@ import { stripe } from "../../../lib/stripe";
 import { supabaseAdmin } from "../../../lib/supabaseAdmin";
 
 export async function POST(request) {
+  if (!stripe || !supabaseAdmin) return Response.json({error:'Billing not configured yet'}, {status:503});
   try {
     const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
 
