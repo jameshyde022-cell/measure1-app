@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { consumeShopifyGeneration, verifySessionToken } from '../../../lib/shopify';
+import { createClient } from '@supabase/supabase-js';
 
 export const maxDuration = 60;
 
@@ -42,24 +42,39 @@ export async function POST(req) {
     const gender = formData.get('gender') || 'female';
     const view = formData.get('view') || 'front';
     const garmentType = formData.get('garmentType') || 'top';
-    const shop = verifySessionToken(req.headers.get('authorization'));
 
     if (!imageFile) {
       return NextResponse.json({ error: 'No image provided' }, { status: 400 });
     }
 
-    if (shop) {
-      const status = await consumeShopifyGeneration(shop);
-      if (!status.allowed) {
-        return NextResponse.json({
-          error: status.plan === 'none'
-            ? 'Subscribe to Measure Pro to generate images.'
-            : `Monthly limit reached (${status.limit}/month). Upgrade or wait for next billing period.`,
-          billingStatus: status,
-        }, { status: 402 });
+    {
+      // Standalone: logged-in Supabase user, same auth pattern as remove-bg/route.js.
+      const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+      let user = null;
+      let supabaseUser = null;
+      if (token) {
+        supabaseUser = createClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL,
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+          { global: { headers: { Authorization: `Bearer ${token}` } } }
+        );
+        const { data, error: authError } = await supabaseUser.auth.getUser();
+        if (!authError) user = data.user;
       }
-    } else {
-      return NextResponse.json({ error: 'Missing or invalid shop.' }, { status: 401 });
+
+      if (!user) {
+        return NextResponse.json({ error: 'Log in to generate images.' }, { status: 401 });
+      }
+
+      const { data: usage, error: usageError } = await supabaseUser.rpc('consume_generation');
+      if (usageError) {
+        return NextResponse.json({ error: usageError.message }, { status: 500 });
+      }
+      if (!usage?.allowed) {
+        return NextResponse.json({
+          error: 'Free plan includes 1 image generation per day. Upgrade to Pro for unlimited.',
+        }, { status: 429 });
+      }
     }
 
     console.log('[ghost-mannequin] request received', {
